@@ -25,6 +25,12 @@ On Debian-based Linux distributions:
 
     sudo apt install build-essential git meson pkg-config
 
+On openSUSE:
+
+.. code:: bash
+
+    sudo zypper install gcc gcc-c++ make git meson pkg-config
+
 On macOS:
 
 .. code:: bash
@@ -65,6 +71,12 @@ On Debian-based Linux distributions:
 .. code:: bash
 
     sudo apt install check uthash-dev
+
+On openSUSE:
+
+.. code:: bash
+
+    sudo zypper install check-devel uthash-devel
 
 On macOS:
 
