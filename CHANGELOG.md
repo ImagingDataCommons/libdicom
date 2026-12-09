@@ -1,3 +1,7 @@
+## master
+
+* fix various small errors and leaks
+
 ## 1.3.0, 06/06/2026
 
 * add dcm_filehandle_find_frame_number(), deprecate
