@@ -155,7 +155,9 @@ static bool is_big_endian(void)
 static void byteswap(char *data, size_t length, size_t size)
 {
     // only swap if the data is "swappable"
-    if (size > 0 && length >= size && length % size == 0) {
+    if (size > 0 &&
+        length >= size &&
+        length % size == 0) {
         size_t n_elements = length / size;
 
         switch (size) {
@@ -471,7 +473,8 @@ static bool parse_pixeldata_item(DcmParseState *state,
 
     // native (not encapsulated) pixeldata is always little-endian and needs
     // byteswapping on big-endian machines
-    if (length != 0xffffffff && state->big_endian) {
+    if (length != 0xffffffff &&
+        state->big_endian) {
         byteswap(value, item_length, dcm_dict_vr_size(vr));
     }
 
@@ -599,7 +602,8 @@ static bool parse_element_body(DcmParseState *state,
             if (vr_class == DCM_VR_CLASS_NUMERIC_DECIMAL ||
                 vr_class == DCM_VR_CLASS_NUMERIC_INTEGER) {
                 // all numeric classes have a size
-                if (length % size != 0) {
+                if (size > 0 &&
+                    length % size != 0) {
                     dcm_error_set(state->error, DCM_ERROR_CODE_PARSE,
                                   "reading of data element failed",
                                   "bad length for tag '%08x'",
@@ -970,8 +974,6 @@ bool dcm_parse_pixeldata_offsets(DcmError **error,
 
         // 0 in the BOT is the offset to the start of frame 1, ie. here
         *first_frame_offset = position;
-
-        position = 0;
         for (int i = 0; i < num_frames; i++) {
             if (!read_tag(&state, &tag, &position) ||
                 !read_uint32(&state, &length, &position)) {
@@ -995,7 +997,7 @@ bool dcm_parse_pixeldata_offsets(DcmError **error,
             }
 
             // step back to the start of the item for this frame
-            offsets[i] = position - 8;
+            offsets[i] = position - *first_frame_offset - 8;
 
             // and seek forward over the value
             if (!dcm_seekcur(&state, length, &position)) {
@@ -1003,11 +1005,12 @@ bool dcm_parse_pixeldata_offsets(DcmError **error,
             }
         }
 
-        // the next thing should be the end of sequence tag
+        // in case multiple frames 1:1 frame to fragment mapping is assumed,
+        // therefore the next thing should be the end of sequence tag
         if (!read_tag(&state, &tag, &position)) {
             return false;
         }
-        if (tag != TAG_SQ_DELIM) {
+        if (num_frames != 1 && tag != TAG_SQ_DELIM) {
             dcm_error_set(error, DCM_ERROR_CODE_PARSE,
                           "reading BasicOffsetTable failed",
                           "too many frames in PixelData");
@@ -1017,6 +1020,7 @@ bool dcm_parse_pixeldata_offsets(DcmError **error,
 
     return true;
 }
+
 
 char *dcm_parse_frame(DcmError **error,
                       DcmIO *io,
@@ -1031,33 +1035,90 @@ char *dcm_parse_frame(DcmError **error,
         .big_endian = is_big_endian(),
     };
 
-    int64_t position = 0;
-
-    if (dcm_is_encapsulated_transfer_syntax(desc->transfer_syntax_uid)) {
-        uint32_t tag;
-        if (!read_tag(&state, &tag, &position) ||
-            !read_uint32(&state, length, &position)) {
-            return NULL;
-        }
-
-        if (tag != TAG_ITEM) {
-            dcm_error_set(error, DCM_ERROR_CODE_PARSE,
-                          "reading frame item failed",
-                          "no item tag found for frame item");
-            return NULL;
-        }
-    } else {
-        *length = desc->rows * desc->columns * desc->samples_per_pixel;
-    }
+    *length =   desc->rows *
+                desc->columns *
+                desc->samples_per_pixel *
+                (desc->bits_allocated / 8);
 
     char *value = DCM_MALLOC(error, *length);
     if (value == NULL) {
         return NULL;
     }
+    int64_t position = 0;
     if (!dcm_require(&state, value, *length, &position)) {
         free(value);
         return NULL;
     }
+
+    return value;
+}
+
+/* Read encapsulated frame. Return NULL in case of error.
+ */
+char *dcm_parse_encapsulated_frame(DcmError **error,
+                                   DcmIO *io,
+                                   bool implicit,
+                                   int64_t frame_end_offset,
+                                   uint32_t* length)
+{
+    DcmParseState state = {
+        .error = error,
+        .io = io,
+        .implicit = implicit,
+        .big_endian = is_big_endian(),
+    };
+
+    int64_t position = 0;
+    *length = 0;
+    uint32_t tag;
+    uint32_t fragment_length = 0;
+    uint64_t frame_length = 0;
+    char *value = NULL;
+
+    while (position < frame_end_offset) {
+        if (!read_tag(&state, &tag, &position)) {
+            free(value);
+            return NULL;
+        }
+        if (tag == TAG_SQ_DELIM) {
+            break;
+        }
+        if (tag != TAG_ITEM) {
+            dcm_error_set(error, DCM_ERROR_CODE_PARSE,
+                          "reading frame item failed",
+                          "no item tag found for frame item");
+            free(value);
+            return NULL;
+        }
+        if (!read_uint32(&state, &fragment_length, &position)) {
+            free(value);
+            return NULL;
+        }
+        if (frame_length + fragment_length > 0xFFFFFFFF) {
+            dcm_error_set(error, DCM_ERROR_CODE_PARSE,
+                          "invalid frame size",
+                          "frame size exceeds 4GB");
+            free(value);
+            return NULL;
+        }
+
+        char *new_value = (char *) dcm_realloc(error, value,
+                                               frame_length + fragment_length);
+        if (new_value == NULL) {
+            free(value);
+            return NULL;
+        }
+        value = new_value;
+
+        if (!dcm_require(&state, value + frame_length, fragment_length,
+                         &position)) {
+            free(value);
+            return NULL;
+        }
+        frame_length += fragment_length;
+    }
+
+    *length = (uint32_t) frame_length;
 
     return value;
 }

@@ -303,7 +303,7 @@ START_TEST(test_element_CS_multivalue_empty)
     uint32_t vm = 0;
 
     // since malloc(0) can be NULL on some platforms
-    char **values = malloc(1);
+    char **values = malloc(sizeof(char *));
 
     DcmElement *element = dcm_element_create(NULL, tag, DCM_VR_CS);
     (void) dcm_element_set_value_string_multi(NULL, element, values, vm, true);
@@ -767,6 +767,160 @@ START_TEST(test_file_sm_image_file_meta_memory)
 }
 END_TEST
 
+START_TEST(test_file_ct_brain_single)
+{
+    const uint32_t frame_number = 1;
+    const uint32_t frame_length = 524288; // 512 x 512 x 16 bits stored
+
+    char *file_path = fixture_path("data/test_files/ct_brain_single.dcm");
+    DcmFilehandle *filehandle =
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free(file_path);
+    ck_assert_ptr_nonnull(filehandle);
+
+    const DcmDataSet *metadata =
+        dcm_filehandle_get_metadata_subset(NULL, filehandle);
+    ck_assert_ptr_nonnull(metadata);
+    ck_assert_ptr_null(dcm_dataset_get(NULL, metadata, 0x00280008)); // NumberOfFrames should not be present
+
+    ck_assert_int_ne(dcm_filehandle_prepare_read_frame(NULL, filehandle), 0);
+
+    DcmFrame *frame = dcm_filehandle_read_frame(NULL,
+                                                filehandle,
+                                                frame_number);
+    ck_assert_uint_eq(dcm_frame_get_number(frame), frame_number);
+    ck_assert_uint_eq(dcm_frame_get_rows(frame), 512);
+    ck_assert_uint_eq(dcm_frame_get_columns(frame), 512);
+    ck_assert_uint_eq(dcm_frame_get_samples_per_pixel(frame), 1);
+    ck_assert_uint_eq(dcm_frame_get_bits_allocated(frame), 16);
+    ck_assert_uint_eq(dcm_frame_get_bits_stored(frame), 16);
+    ck_assert_uint_eq(dcm_frame_get_high_bit(frame), 15);
+    ck_assert_uint_eq(dcm_frame_get_pixel_representation(frame), 1);
+    ck_assert_uint_eq(dcm_frame_get_planar_configuration(frame), 0);
+    ck_assert_str_eq(dcm_frame_get_photometric_interpretation(frame), "MONOCHROME2");
+    ck_assert_str_eq(dcm_frame_get_transfer_syntax_uid(frame),
+                     "1.2.840.10008.1.2.1");
+    ck_assert_uint_eq(dcm_frame_get_length(frame), frame_length);
+
+    dcm_frame_destroy(frame);
+    dcm_filehandle_destroy(filehandle);
+}
+END_TEST
+
+
+START_TEST(test_encapsulated_empty_BOT_1_to_1)
+{
+    char *file_path = fixture_path("data/test_files/generated_encapsulated_empty_bot_1_to_1.dcm");
+    DcmFilehandle *filehandle = 
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free( file_path );
+    ck_assert_ptr_nonnull(filehandle);
+    DcmFrame* frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            1);
+    ck_assert_ptr_nonnull( frame );
+    uint32_t frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 8 );
+    const char* data = dcm_frame_get_value( frame );
+    const char expected_data[] = { 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7 };
+    ck_assert_mem_eq( expected_data, data, sizeof(expected_data) );
+}
+END_TEST
+
+
+START_TEST(test_encapsulated_empty_BOT_2_to_1)
+{
+    char *file_path = fixture_path("data/test_files/generated_encapsulated_empty_bot_2_to_1.dcm");
+    DcmFilehandle *filehandle = 
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free( file_path );
+    ck_assert_ptr_nonnull(filehandle);
+    DcmFrame* frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            1);
+    ck_assert_ptr_nonnull( frame );
+    uint32_t frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 16 );
+    const char* data = dcm_frame_get_value( frame );
+    const char expected_data[] = { 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8,
+                    0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf };
+    ck_assert_mem_eq( expected_data, data, sizeof(expected_data) );
+}
+END_TEST
+
+
+START_TEST(test_encapsulated_defined_BOT_1_to_1)
+{
+    char *file_path = fixture_path("data/test_files/generated_encapsulated_defined_bot_1_to_1.dcm");
+    DcmFilehandle *filehandle = 
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free( file_path );
+    ck_assert_ptr_nonnull(filehandle);
+    DcmFrame* frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            1);
+    ck_assert_ptr_nonnull( frame );
+    uint32_t frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 8 );
+    const char* data = dcm_frame_get_value( frame );
+    const char expected_data[] = 
+        { 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7 };
+    ck_assert_mem_eq( expected_data, data, sizeof(expected_data) );
+}
+END_TEST
+
+
+START_TEST(test_encapsulated_defined_BOT_2_to_1)
+{
+    char *file_path = fixture_path("data/test_files/generated_encapsulated_defined_bot_2_to_1.dcm");
+    DcmFilehandle *filehandle = 
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free( file_path );
+    ck_assert_ptr_nonnull(filehandle);
+    DcmFrame* frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            1);
+    ck_assert_ptr_nonnull( frame );
+    uint32_t frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 16 );
+    const char* data = dcm_frame_get_value( frame );
+    const char expected_data[] = 
+        { 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf };
+    ck_assert_mem_eq( expected_data, data, sizeof(expected_data) );
+}
+END_TEST
+
+
+START_TEST(test_encapsulated_defined_BOT_2_to_2)
+{
+    char *file_path = fixture_path("data/test_files/generated_encapsulated_defined_bot_2_to_2.dcm");
+    DcmFilehandle *filehandle = 
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free( file_path );
+    ck_assert_ptr_nonnull(filehandle);
+    DcmFrame* frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            1);
+    ck_assert_ptr_nonnull( frame );
+    uint32_t frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 8 );
+    const char* data1 = dcm_frame_get_value( frame );
+    const char expected_data1[] = 
+        { 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7 };
+    ck_assert_mem_eq( expected_data1, data1, sizeof(expected_data1) );
+    frame = dcm_filehandle_read_frame(NULL,
+                            filehandle,
+                            2);
+    ck_assert_ptr_nonnull( frame );
+    frame_length = dcm_frame_get_length( frame );
+    ck_assert_uint_eq( frame_length, 8 );
+    const char* data2 = dcm_frame_get_value( frame );
+    const char expected_data2[] = 
+        { 0x8, 0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf };
+    ck_assert_mem_eq( expected_data2, data2, sizeof(expected_data2) );
+}
+END_TEST
+
 
 static Suite *create_main_suite(void)
 {
@@ -846,12 +1000,51 @@ static Suite *create_file_suite(void)
     return suite;
 }
 
+static Suite *create_single_frame_suite(void)
+{
+    Suite *suite = suite_create("single_frame");
+
+    TCase *frame_case = tcase_create("ct_brain_frame");
+    tcase_add_test(frame_case, test_file_ct_brain_single);
+    suite_add_tcase(suite, frame_case);
+
+    return suite;
+}
+
+static Suite *create_parse_suite(void)
+{
+    Suite *suite = suite_create("parse");
+
+    TCase *encapsulated_case1 = tcase_create("empty_BOT_1_to_1");
+    tcase_add_test(encapsulated_case1, test_encapsulated_empty_BOT_1_to_1);
+    suite_add_tcase(suite, encapsulated_case1);
+
+    TCase *encapsulated_case2 = tcase_create("empty_BOT_2_to_1");
+    tcase_add_test(encapsulated_case2, test_encapsulated_empty_BOT_2_to_1);
+    suite_add_tcase(suite, encapsulated_case2);
+
+    TCase *encapsulated_case3 = tcase_create("defined_BOT_1_to_1");
+    tcase_add_test(encapsulated_case3, test_encapsulated_defined_BOT_1_to_1);
+    suite_add_tcase(suite, encapsulated_case3);
+
+    TCase *encapsulated_case4 = tcase_create("defined_BOT_2_to_1");
+    tcase_add_test(encapsulated_case4, test_encapsulated_defined_BOT_2_to_1);
+    suite_add_tcase(suite, encapsulated_case4);
+
+    TCase *encapsulated_case5 = tcase_create("defined_BOT_2_to_2");
+    tcase_add_test(encapsulated_case5, test_encapsulated_defined_BOT_2_to_2);
+    suite_add_tcase(suite, encapsulated_case5);
+
+    return suite;
+}
 
 int main(void)
 {
     SRunner *runner = srunner_create(create_main_suite());
     srunner_add_suite(runner, create_data_suite());
     srunner_add_suite(runner, create_file_suite());
+    srunner_add_suite(runner, create_single_frame_suite());
+    srunner_add_suite(runner, create_parse_suite());
     srunner_run_all(runner, CK_VERBOSE);
     int number_failed = srunner_ntests_failed(runner);
     srunner_free(runner);

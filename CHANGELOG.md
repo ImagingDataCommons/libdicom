@@ -1,6 +1,24 @@
-## main
+## master
 
-## 1.2.0, 11/01/2025
+* improve handling of unknown and private tags [jcupitt]
+
+## 1.3.0, 06/06/2026
+
+* add dcm_filehandle_find_frame_number(), deprecate
+  dcm_filehandle_get_frame_number() [jcupitt]
+* add DCM_DEPRECATED() macro [jcupitt]
+* don't format ignored errors for debug log if logging is disabled [bgilbert]
+
+## 1.2.1, 28/04/2026
+
+* add support for encapsulated pixel data reading [weanti]
+* fix one-byte overread into struct padding [bgilbert]
+* support single-frame DICOM images and allow BitsStored > 8 [tokyovigilante]
+* fix error handling for string values over max length [arngaillard]
+* add `-w` (show warnings) to dcm-dump and dcm-getframe [jcupitt]
+* reduce seeks on file io [rvause]
+
+## 1.2.0, 09/04/2025
 
 * fix build with uthash \< 2.3.0 [bgilbert]
 * explicitly fail if macOS universal build is attempted [bgilbert]
@@ -9,7 +27,8 @@
 * much faster read of files with an EOT but no FGS [pcram-techcyte]
 * add `dcm_filehandle_get_frame_number()` [jcupitt]
 * add DICOM catenation support [jcupitt]
-* improve handling of unknown and private tags [jcupitt]
+* fix GCC compiler warning [bgilbert]
+- fix /0 from crafted file [xz0x]
 
 ## 1.1.0, 28/3/24
 
@@ -48,4 +67,3 @@
 ## 1.0.0, 2/10/23
 
 * first release!
-

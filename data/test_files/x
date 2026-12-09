@@ -1,0 +1,442 @@
+===File Meta Information===
+(0002,0001) FileMetaInformationVersion | OB | 2 | 1 | 00 01 
+(0002,0002) MediaStorageSOPClassUID | UI | 30 | 1 | 1.2.840.10008.5.1.4.1.1.77.1.6
+(0002,0003) MediaStorageSOPInstanceUID | UI | 64 | 1 | 1.2.826.0.1.3680043.9.7433.3.12857516184849951143044513877282227
+(0002,0010) TransferSyntaxUID | UI | 20 | 1 | 1.2.840.10008.1.2.1
+(0002,0012) ImplementationClassUID | UI | 28 | 1 | 1.2.826.0.1.3680043.9.7433.1
+(0002,0013) ImplementationVersionName | SH | 14 | 1 | wsiget v0.0.1
+===Dataset===
+(0008,0008) ImageType | CS | 28 | 4 | [ORIGINAL, PRIMARY, VOLUME, NONE]
+(0008,0016) SOPClassUID | UI | 30 | 1 | 1.2.840.10008.5.1.4.1.1.77.1.6
+(0008,0018) SOPInstanceUID | UI | 64 | 1 | 1.2.826.0.1.3680043.9.7433.3.12857516184849951143044513877282227
+(0008,0020) StudyDate | DA | 8 | 1 | 20190604
+(0008,0023) ContentDate | DA | 8 | 1 | 20190822
+(0008,002a) AcquisitionDateTime | DT | 14 | 1 | 20091229095915
+(0008,0030) StudyTime | TM | 6 | 1 | 101000
+(0008,0033) ContentTime | TM | 6 | 1 | 113618
+(0008,0050) AccessionNumber | SH | 12 | 1 | S19-1_A_1_1
+(0008,0008) IssuerOfAccessionNumberSequence [
+  ---Item #1---
+  (0040,0032) UniversalEntityID | UT | 30 | 1 | http://test.org/specimens/2019
+  (0040,0033) UniversalEntityIDType | CS | 4 | 1 | URI
+]
+(0008,0060) Modality | CS | 2 | 1 | SM
+(0008,0070) Manufacturer | LO | 18 | 1 | Test Manufacturer
+(0008,0090) ReferringPhysicianName | PN | 14 | 1 | Test^Physician
+(0008,1090) ManufacturerModelName | LO | 10 | 1 | Test Model
+(0008,9206) VolumetricProperties | CS | 6 | 1 | VOLUME
+(0010,0010) PatientName | PN | 12 | 1 | Test^Patient
+(0010,0020) PatientID | LO | 4 | 1 | AA01
+(0010,0010) IssuerOfPatientIDQualifiersSequence [
+  ---Item #1---
+  (0040,0032) UniversalEntityID | UT | 20 | 1 | http://test.org/mrns
+  (0040,0033) UniversalEntityIDType | CS | 4 | 1 | URI
+]
+(0010,0030) PatientBirthDate | DA | 8 | 1 | 17890505
+(0010,0040) PatientSex | CS | 2 | 1 | O
+(0018,1000) DeviceSerialNumber | LO | 4 | 1 | abcd
+(0018,1020) SoftwareVersions | LO | 20 | 1 | Test Version v0.1.0
+(0018,9073) AcquisitionDuration | FD | 8 | 1 | 0
+(0020,000d) StudyInstanceUID | UI | 64 | 1 | 1.2.826.0.1.3680043.9.7433.3.82970457260936734119270346325882945
+(0020,000e) SeriesInstanceUID | UI | 64 | 1 | 1.2.826.0.1.3680043.9.7433.3.57084118109582350083572639456817453
+(0020,0010) StudyID | SH | 12 | 1 | S19-1_A_1_1
+(0020,0011) SeriesNumber | IS | 2 | 1 | 1
+(0020,0013) InstanceNumber | IS | 2 | 1 | 2
+(0020,0052) FrameOfReferenceUID | UI | 30 | 1 | 1.2.826.0.1.3680043.9.7433.2.1
+(0020,1040) PositionReferenceIndicator | LO | 12 | 1 | SLIDE_CORNER
+(0020,0020) DimensionOrganizationSequence [
+  ---Item #1---
+  (0020,9164) DimensionOrganizationUID | UI | 30 | 1 | 1.2.826.0.1.3680043.9.7433.2.2
+]
+(0020,0020) DimensionIndexSequence [
+  ---Item #1---
+  (0020,9164) DimensionOrganizationUID | UI | 30 | 1 | 1.2.826.0.1.3680043.9.7433.2.2
+  (0020,9165) DimensionIndexPointer | AT | 4 | 2 | [0048, 021f] (RowPositionInTotalImagePixelMatrix)
+  (0020,9167) FunctionalGroupPointer | AT | 4 | 2 | [0048, 021a] (PlanePositionSlideSequence)
+  (0020,9421) DimensionDescriptionLabel | LO | 14 | 1 | Row tile index
+  ---Item #2---
+  (0020,9164) DimensionOrganizationUID | UI | 30 | 1 | 1.2.826.0.1.3680043.9.7433.2.2
+  (0020,9165) DimensionIndexPointer | AT | 4 | 2 | [0048, 021e] (ColumnPositionInTotalImagePixelMatrix)
+  (0020,9167) FunctionalGroupPointer | AT | 4 | 2 | [0048, 021a] (PlanePositionSlideSequence)
+  (0020,9421) DimensionDescriptionLabel | LO | 18 | 1 | Column tile index
+]
+(0020,9311) DimensionOrganizationType | CS | 10 | 1 | TILED_FULL
+(0028,0002) SamplesPerPixel | US | 2 | 1 | 3
+(0028,0004) PhotometricInterpretation | CS | 4 | 1 | RGB
+(0028,0006) PlanarConfiguration | US | 2 | 1 | 0
+(0028,0008) NumberOfFrames | IS | 2 | 1 | 25
+(0028,0010) Rows | US | 2 | 1 | 10
+(0028,0011) Columns | US | 2 | 1 | 10
+(0028,0100) BitsAllocated | US | 2 | 1 | 8
+(0028,0101) BitsStored | US | 2 | 1 | 8
+(0028,0102) HighBit | US | 2 | 1 | 7
+(0028,0103) PixelRepresentation | US | 2 | 1 | 0
+(0028,0120) PixelPaddingValue | US | 2 | 1 | 255
+(0028,0301) BurnedInAnnotation | CS | 2 | 1 | NO
+(0028,2110) LossyImageCompression | CS | 2 | 1 | 00
+(0040,0512) ContainerIdentifier | LO | 12 | 1 | S19-1_A_1_1
+(0040,0040) IssuerOfTheContainerIdentifierSequence [
+  ---Item #1---
+  (0040,0032) UniversalEntityID | UT | 30 | 1 | http://test.org/specimens/2019
+  (0040,0033) UniversalEntityIDType | CS | 4 | 1 | URI
+]
+(0040,0040) ContainerTypeCodeSequence [
+  ---Item #1---
+  (0008,0100) CodeValue | SH | 10 | 1 | 433466003
+  (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+  (0008,0104) CodeMeaning | LO | 16 | 1 | Microscope slide
+]
+(0040,0040) AcquisitionContextSequence [
+]
+(0040,0040) SpecimenDescriptionSequence [
+  ---Item #1---
+  (0008,0008) PrimaryAnatomicStructureSequence [
+    ---Item #1---
+    (0008,0100) CodeValue | SH | 8 | 1 | 12738006
+    (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+    (0008,0104) CodeMeaning | LO | 6 | 1 | Brain
+  ]
+  (0040,0551) SpecimenIdentifier | LO | 12 | 1 | S19-1_A_1_1
+  (0040,0554) SpecimenUID | UI | 44 | 1 | 2.25.281821656492584880365678271074145532563
+  (0040,0040) IssuerOfTheSpecimenIdentifierSequence [
+    ---Item #1---
+    (0040,0032) UniversalEntityID | UT | 30 | 1 | http://test.org/specimens/2019
+    (0040,0033) UniversalEntityIDType | CS | 4 | 1 | URI
+  ]
+  (0040,0040) SpecimenTypeCodeSequence [
+    ---Item #1---
+    (0008,0100) CodeValue | SH | 10 | 1 | 430856003
+    (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+    (0008,0104) CodeMeaning | LO | 14 | 1 | Tissue section
+  ]
+  (0040,0040) SpecimenPreparationSequence [
+    ---Item #1---
+    (0040,0040) SpecimenPreparationStepContentItemSequence [
+      ---Item #1---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 121041
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 20 | 1 | Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 8 | 1 | S19-1_A
+      ---Item #2---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111724
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 30 | 1 | Issuer of Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 34 | 1 | http://test.org/specimens/2019^URI
+      ---Item #3---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111701
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Processing type
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 433465004
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 28 | 1 | Sampling of tissue specimen
+      ]
+      ---Item #4---
+      (0040,a040) ValueType | CS | 8 | 1 | DATETIME
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111702
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 22 | 1 | DateTime of processing
+      ]
+      (0040,a120) DateTime | DT | 20 | 1 | 20190604072000+0000
+      ---Item #5---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111704
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Sampling Method
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 122459003
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 10 | 1 | Dissection
+      ]
+      ---Item #6---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111705
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 26 | 1 | Parent Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 6 | 1 | S19-1
+      ---Item #7---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111706
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 36 | 1 | Issuer of Parent Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 34 | 1 | http://test.org/specimens/2019^URI
+      ---Item #8---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111707
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 20 | 1 | Parent specimen type
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 445405002
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 40 | 1 | Specimen obtained by surgical procedure
+      ]
+      ---Item #9---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 430864009
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 8 | 1 | Fixative
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 434162003
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 26 | 1 | Neutral Buffered Formalin
+      ]
+    ]
+    ---Item #2---
+    (0040,0040) SpecimenPreparationStepContentItemSequence [
+      ---Item #1---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 121041
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 20 | 1 | Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 10 | 1 | S19-1_A_1
+      ---Item #2---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111724
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 30 | 1 | Issuer of Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 34 | 1 | http://test.org/specimens/2019^URI
+      ---Item #3---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111701
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Processing type
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 433465004
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 28 | 1 | Sampling of tissue specimen
+      ]
+      ---Item #4---
+      (0040,a040) ValueType | CS | 8 | 1 | DATETIME
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111702
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 22 | 1 | DateTime of processing
+      ]
+      (0040,a120) DateTime | DT | 20 | 1 | 20190605082000+0000
+      ---Item #5---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111704
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Sampling Method
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 122459003
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 10 | 1 | Dissection
+      ]
+      ---Item #6---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111705
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 26 | 1 | Parent Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 8 | 1 | S19-1_A
+      ---Item #7---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111706
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 36 | 1 | Issuer of Parent Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 34 | 1 | http://test.org/specimens/2019^URI
+      ---Item #8---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111707
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 20 | 1 | Parent specimen type
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 430861001
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 22 | 1 | Gross tissue specimen
+      ]
+      ---Item #9---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 430863003
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Embedding medium
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 311731000
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 12 | 1 | Paraffin wax
+      ]
+    ]
+    ---Item #3---
+    (0040,0040) SpecimenPreparationStepContentItemSequence [
+      ---Item #1---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 121041
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 20 | 1 | Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 12 | 1 | S19-1_A_1_1
+      ---Item #2---
+      (0040,a040) ValueType | CS | 4 | 1 | TEXT
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111724
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 30 | 1 | Issuer of Specimen Identifier
+      ]
+      (0040,a160) TextValue | UT | 34 | 1 | http://test.org/specimens/2019^URI
+      ---Item #3---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111701
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Processing type
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 127790008
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 8 | 1 | Staining
+      ]
+      ---Item #4---
+      (0040,a040) ValueType | CS | 8 | 1 | DATETIME
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 6 | 1 | 111702
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+        (0008,0104) CodeMeaning | LO | 22 | 1 | DateTime of processing
+      ]
+      (0040,a120) DateTime | DT | 20 | 1 | 20190605102000+0000
+      ---Item #5---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 424361007
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Using substance
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 8 | 1 | 12710003
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 18 | 1 | Hematoxylin stain
+      ]
+      ---Item #6---
+      (0040,a040) ValueType | CS | 4 | 1 | CODE
+      (0040,0040) ConceptNameCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 10 | 1 | 424361007
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 16 | 1 | Using substance
+      ]
+      (0040,0040) ConceptCodeSequence [
+        ---Item #1---
+        (0008,0100) CodeValue | SH | 8 | 1 | 36879007
+        (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+        (0008,0104) CodeMeaning | LO | 26 | 1 | Water soluble eosin stain
+      ]
+    ]
+  ]
+]
+(0048,0001) ImagedVolumeWidth | FL | 4 | 1 | 0.02495
+(0048,0002) ImagedVolumeHeight | FL | 4 | 1 | 0.02495
+(0048,0003) ImagedVolumeDepth | FL | 4 | 1 | 10
+(0048,0006) TotalPixelMatrixColumns | UL | 4 | 1 | 50
+(0048,0007) TotalPixelMatrixRows | UL | 4 | 1 | 50
+(0048,0048) TotalPixelMatrixOriginSequence [
+  ---Item #1---
+  (0040,072a) XOffsetInSlideCoordinateSystem | DS | 10 | 1 | 23.449873
+  (0040,073a) YOffsetInSlideCoordinateSystem | DS | 10 | 1 | 25.691574
+]
+(0048,0010) SpecimenLabelInImage | CS | 2 | 1 | NO
+(0048,0011) FocusMethod | CS | 4 | 1 | AUTO
+(0048,0012) ExtendedDepthOfField | CS | 2 | 1 | NO
+(0048,0102) ImageOrientationSlide | DS | 26 | 6 | [0.0, -1.0, 0.0, -1.0, 0.0, 0.0]
+(0048,0048) OpticalPathSequence [
+  ---Item #1---
+  (0022,0022) IlluminationTypeCodeSequence [
+    ---Item #1---
+    (0008,0100) CodeValue | SH | 6 | 1 | 111744
+    (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | DCM
+    (0008,0104) CodeMeaning | LO | 24 | 1 | Brightfield illumination
+  ]
+  (0028,2000) ICCProfile | OB | 3144 | 1 | 00 00 0c 48 6c 63 6d 73 02 10 00 00 73 63 6e 72 ...
+  (0048,0106) OpticalPathIdentifier | SH | 2 | 1 | 1
+  (0048,0048) IlluminationColorCodeSequence [
+    ---Item #1---
+    (0008,0100) CodeValue | SH | 10 | 1 | 414298005
+    (0008,0102) CodingSchemeDesignator | SH | 4 | 1 | SCT
+    (0008,0104) CodeMeaning | LO | 14 | 1 | Full Spectrum
+  ]
+]
+(0048,0302) NumberOfOpticalPaths | UL | 4 | 1 | 1
+(0048,0303) TotalPixelMatrixFocalPlanes | UL | 4 | 1 | 1
+(5200,5200) SharedFunctionalGroupsSequence [
+  ---Item #1---
+  (0028,0028) PixelMeasuresSequence [
+    ---Item #1---
+    (0018,0050) SliceThickness | DS | 4 | 1 | 0.01
+    (0028,0030) PixelSpacing | DS | 18 | 2 | [0.000499, 0.000499]
+  ]
+  (0040,0040) WholeSlideMicroscopyImageFrameTypeSequence [
+    ---Item #1---
+    (0008,9007) FrameType | CS | 28 | 4 | [ORIGINAL, PRIMARY, VOLUME, NONE]
+  ]
+]
+(7fe0,7fe0) PixelData | OB | 7500 [
+  frame 0 | 7500 | f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 ...
+]

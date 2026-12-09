@@ -16,6 +16,8 @@ jobs:
         include:
           - os: ubuntu-latest
             cc: gcc
+          - os: ubuntu-24.04-arm
+            cc: gcc
           - os: macos-latest
             cc: clang
           - os: windows-latest
@@ -23,7 +25,7 @@ jobs:
           - os: windows-latest
             cc: cl
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install build and test dependencies (Linux)
       if: startsWith(matrix.os, 'ubuntu')
@@ -48,7 +50,11 @@ jobs:
 
     - name: Install build and test dependencies (Windows)
       if: startsWith(matrix.os, 'windows')
-      run: pip install meson ninja
+      run: |
+        # remove broken pkg-config that causes Meson warnings
+        del 'C:\\Strawberry\\perl\\bin\\pkg-config'
+        del 'C:\\Strawberry\\perl\\bin\\pkg-config.BAT'
+        pip install meson ninja
 
     - name: Build and install library
       shell: bash
@@ -74,13 +80,13 @@ jobs:
             esac
             ;;
         esac
-        meson setup builddir --werror $setup_args
+        meson setup builddir --fatal-meson-warnings --werror $setup_args
         DEBUG_DICT=1 meson compile -C builddir
         $sudo meson install -C builddir
 
     - name: Rebuild the shared library cache
-        if: startsWith(matrix.os, 'ubuntu')
-        run: sudo ldconfig
+      if: startsWith(matrix.os, 'ubuntu')
+      run: sudo ldconfig
 
     - name: Run unit tests
       # Don't run tests for private copy of Check

@@ -340,14 +340,12 @@ bool dcm_element_get_value_string(DcmError **error,
 static bool element_check_capacity(DcmError **error,
                                    DcmElement *element, uint32_t capacity)
 {
-    uint32_t i;
-
     bool was_assigned = element->assigned;
 
     // we have to turn on "assigned" for this func so we can read out values
     element->assigned = true;
 
-    for (i = 0; i < element->vm; i++) {
+    for (uint32_t i = 0; i < element->vm; i++) {
         const char *value;
         if (!dcm_element_get_value_string(error, element, i, &value)) {
             element->assigned = was_assigned;
@@ -402,9 +400,9 @@ static bool dcm_element_validate(DcmError **error, DcmElement *element)
     if (vr_class == DCM_VR_CLASS_STRING_MULTI ||
         vr_class == DCM_VR_CLASS_STRING_SINGLE) {
         uint32_t capacity = dcm_dict_vr_capacity(element->vr);
-        if (!element_check_capacity(error, element, capacity)) {
-            return false;
-        }
+
+        // this only checks and issues a warning, it does not set error
+        (void) element_check_capacity(error, element, capacity);
     }
 
     element->assigned = true;
@@ -939,7 +937,8 @@ bool dcm_element_set_value(DcmError **error,
         case DCM_VR_CLASS_NUMERIC_DECIMAL:
         case DCM_VR_CLASS_NUMERIC_INTEGER:
             size = dcm_dict_vr_size(element->vr);
-            if (length % size != 0) {
+            if (size > 0 &&
+                length % size != 0) {
                 dcm_error_set(error, DCM_ERROR_CODE_PARSE,
                               "reading of data element failed",
                               "bad byte length for numeric type");
@@ -1249,7 +1248,8 @@ char *dcm_element_value_to_string(const DcmElement *element)
                 for (i = 0; i < n; i++) {
                     result = dcm_printf_append(result, "%02x",
                                                ((unsigned char *) val)[i]);
-                    if (i % size == size - 1) {
+                    if (size > 0 &&
+                        i % size == size - 1) {
                         result = dcm_printf_append(result, " ");
                     }
                 }
@@ -1808,13 +1808,6 @@ DcmFrame *dcm_frame_create(DcmError **error,
         dcm_error_set(error, DCM_ERROR_CODE_INVALID,
                       "constructing frame item failed",
                       "wrong number of bits allocated");
-        return NULL;
-    }
-
-    if (bits_stored != 1 && bits_stored % 8 != 0) {
-        dcm_error_set(error, DCM_ERROR_CODE_INVALID,
-                      "constructing frame item failed",
-                      "wrong number of bits stored");
         return NULL;
     }
 

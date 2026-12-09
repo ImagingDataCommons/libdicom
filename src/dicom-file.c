@@ -295,9 +295,11 @@ static bool get_num_frames(DcmError **error,
                            const DcmDataSet *metadata,
                            uint32_t *number_of_frames)
 {
+    // numberofframes is optional
     const char *value;
-    if (!get_tag_str(error, metadata, "NumberOfFrames", &value)) {
-        return false;
+    if (!get_tag_str(NULL, metadata, "NumberOfFrames", &value)) {
+        *number_of_frames = 1;
+        return true;
     }
 
     uint32_t num_frames = strtol(value, NULL, 10);
@@ -318,9 +320,11 @@ static bool get_frame_offset(DcmError **error,
                              const DcmDataSet *metadata,
                              uint32_t *frame_offset)
 {
+    (void) error;
+
     // optional, defaults to 0
     int64_t value;
-    if (!get_tag_int(error,
+    if (!get_tag_int(NULL,
         metadata, "ConcatenationFrameOffsetNumber", &value)) {
         value = 0;
     }
@@ -381,6 +385,13 @@ static bool get_tiles(DcmError **error,
     // frame across
     height = frame_width;
     (void) get_tag_int(NULL, metadata, "TotalPixelMatrixRows", &height);
+
+    if (width <= 0 || height <= 0) {
+        dcm_error_set(error, DCM_ERROR_CODE_PARSE,
+                      "frame read failed",
+                      "value of TotalPixelMatrixColumns or TotalPixelMatrixRows is out of range");
+        return false;
+    }
 
     *tiles_across = (uint32_t) width / frame_width + !!(width % frame_width);
     *tiles_down = (uint32_t) height / frame_height + !!(height % frame_height);
@@ -734,6 +745,18 @@ static bool set_pixel_description(DcmError **error,
         !dcm_element_get_value_integer(error, element, 0, &value)) {
         return false;
     }
+    if (value == 1) {
+        dcm_error_set(error, DCM_ERROR_CODE_INVALID,
+                      "reading frame item failed",
+                      "1-bit pixel storage (Bits Allocated == 1) not implemented");
+        return false;
+    }
+    if (value % 8 != 0) {
+        dcm_error_set(error, DCM_ERROR_CODE_INVALID,
+                      "reading frame item failed",
+                      "BitsAllocated must be a multiple of 8");
+        return false;
+    }
     desc->bits_allocated = (uint16_t) value;
 
     element = dcm_dataset_get(error, metadata, 0x00280101);
@@ -750,12 +773,16 @@ static bool set_pixel_description(DcmError **error,
     }
     desc->pixel_representation = (uint16_t) value;
 
-    element = dcm_dataset_get(error, metadata, 0x00280006);
-    if (element == NULL ||
-        !dcm_element_get_value_integer(error, element, 0, &value)) {
-        return false;
+    // required if samples per pixel > 1, defaults to 0 (interleaved)
+    desc->planar_configuration = 0;
+    if (desc->samples_per_pixel > 1) {
+        element = dcm_dataset_get(error, metadata, 0x00280006);
+        if (element == NULL ||
+            !dcm_element_get_value_integer(error, element, 0, &value)) {
+            return false;
+        }
+        desc->planar_configuration = (uint16_t) value;
     }
-    desc->planar_configuration = (uint16_t) value;
 
     element = dcm_dataset_get(error, metadata, 0x00280004);
     if (element == NULL ||
@@ -1288,6 +1315,7 @@ bool dcm_filehandle_prepare_read_frame(DcmError **error,
                     filehandle->offset_table[i] = i *
                                                   filehandle->desc.rows *
                                                   filehandle->desc.columns *
+                                                  (filehandle->desc.bits_allocated / 8) *
                                                   filehandle->desc.samples_per_pixel;
                 }
 
@@ -1339,39 +1367,59 @@ DcmFrame *dcm_filehandle_read_frame(DcmError **error,
         return NULL;
     }
 
-    uint32_t length;
-    char *frame_data = dcm_parse_frame(error,
-                                       filehandle->io,
-                                       filehandle->implicit,
-                                       &filehandle->desc,
-                                       &length);
+    const char *syntax = dcm_filehandle_get_transfer_syntax_uid(filehandle);
+    uint32_t length = 0;
+    char* frame_data = NULL;
+    if (dcm_is_encapsulated_transfer_syntax(syntax)) {
+        int64_t frame_end_offset = frame_number < filehandle->num_frames ?
+                                   (filehandle->offset_table[i + 1] -
+                                    filehandle->offset_table[i]) : 0xFFFFFFFF;
+        frame_data = dcm_parse_encapsulated_frame(error,
+                                                  filehandle->io,
+                                                  filehandle->implicit,
+                                                  frame_end_offset,
+                                                  &length );
+    } else {
+        frame_data = dcm_parse_frame(error,
+                                     filehandle->io,
+                                     filehandle->implicit,
+                                     &filehandle->desc,
+                                     &length);
+    }
+
     if (frame_data == NULL) {
         return NULL;
     }
 
-    return dcm_frame_create(error,
-                            frame_number,
-                            frame_data,
-                            length,
-                            filehandle->desc.rows,
-                            filehandle->desc.columns,
-                            filehandle->desc.samples_per_pixel,
-                            filehandle->desc.bits_allocated,
-                            filehandle->desc.bits_stored,
-                            filehandle->desc.pixel_representation,
-                            filehandle->desc.planar_configuration,
-                            filehandle->desc.photometric_interpretation,
-                            filehandle->desc.transfer_syntax_uid);
+    DcmFrame *frame = dcm_frame_create(error,
+                                       frame_number,
+                                       frame_data,
+                                       length,
+                                       filehandle->desc.rows,
+                                       filehandle->desc.columns,
+                                       filehandle->desc.samples_per_pixel,
+                                       filehandle->desc.bits_allocated,
+                                       filehandle->desc.bits_stored,
+                                       filehandle->desc.pixel_representation,
+                                       filehandle->desc.planar_configuration,
+                                       filehandle->desc.photometric_interpretation,
+                                       filehandle->desc.transfer_syntax_uid);
+    if (frame == NULL) {
+        free(frame_data);
+        return NULL;
+    }
+
+    return frame;
 }
 
 
-bool dcm_filehandle_get_frame_number(DcmError **error,
-                                     DcmFilehandle *filehandle,
-                                     uint32_t column,
-                                     uint32_t row,
-                                     uint32_t *frame_number)
+bool dcm_filehandle_find_frame_number(DcmError **error,
+                                      DcmFilehandle *filehandle,
+                                      uint32_t column,
+                                      uint32_t row,
+                                      uint32_t *frame_number)
 {
-    dcm_log_debug("Get frame number at (%u, %u)", column, row);
+    dcm_log_debug("Find frame number for tile (%u, %u)", column, row);
 
     if (!dcm_filehandle_prepare_read_frame(error, filehandle)) {
         return false;
@@ -1391,25 +1439,51 @@ bool dcm_filehandle_get_frame_number(DcmError **error,
     if (filehandle->layout == DCM_LAYOUT_SPARSE) {
         index = filehandle->frame_index[index];
         if (index == 0xffffffff) {
-            dcm_error_set(error, DCM_ERROR_CODE_MISSING_FRAME,
-                          "no frame",
-                          "no frame at position (%u, %u)", column, row);
-            return false;
+            // missing frame
+            *frame_number = 0;
+        }
+        else {
+            *frame_number = (uint32_t) (index + 1);
         }
     } else {
         // subtract the start of this file, for catenation support
         index -= filehandle->frame_offset;
         if (index < 0 || index >= (int64_t) filehandle->num_frames) {
-            dcm_error_set(error, DCM_ERROR_CODE_MISSING_FRAME,
-                          "no frame",
-                          "no frame at position (%u, %u)", column, row);
-            return false;
+            // missing frame
+            *frame_number = 0;
+        }
+        else {
+            *frame_number = (uint32_t) (index + 1);
         }
     }
 
-    // frame numbers are from 1, and are always uint32
+    return true;
+}
+
+
+/* Deprecated function, only here for compatibility with libdicom 1.2.
+ */
+bool dcm_filehandle_get_frame_number(DcmError **error,
+                                     DcmFilehandle *filehandle,
+                                     uint32_t column,
+                                     uint32_t row,
+                                     uint32_t *frame_number)
+{
+    uint32_t n;
+
+    if (!dcm_filehandle_find_frame_number(error, filehandle, column, row, &n)) {
+        return false;
+    }
+
+    if (n == 0) {
+        dcm_error_set(error, DCM_ERROR_CODE_MISSING_FRAME,
+                      "no frame",
+                      "no frame at position (%u, %u)", column, row);
+        return false;
+    }
+
     if (frame_number)
-        *frame_number = (uint32_t) (index + 1);
+        *frame_number = n;
 
     return true;
 }
@@ -1423,9 +1497,16 @@ DcmFrame *dcm_filehandle_read_frame_position(DcmError **error,
     dcm_log_debug("Read frame position (%u, %u)", column, row);
 
     uint32_t frame_number;
-    if (!dcm_filehandle_get_frame_number(error,
-            filehandle, column, row, &frame_number)) {
+    if (!dcm_filehandle_find_frame_number(error, filehandle,
+                                          column, row, &frame_number)) {
         return NULL;
+    }
+
+    if (frame_number == 0) {
+        dcm_error_set(error, DCM_ERROR_CODE_MISSING_FRAME,
+                      "no frame",
+                      "no frame at position (%u, %u)", column, row);
+        return false;
     }
 
     return dcm_filehandle_read_frame(error, filehandle, frame_number);
@@ -1638,7 +1719,8 @@ static bool print_pixeldata_create(DcmError **error,
     for (uint32_t i = 0; i < n; i++) {
         printf("%02x", value[i] & 0xff);
 
-        if (i % size == size - 1) {
+        if (size > 0 &&
+            i % size == size - 1) {
             printf(" ");
         }
     }
