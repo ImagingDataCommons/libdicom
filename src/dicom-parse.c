@@ -120,6 +120,28 @@ static int64_t dcm_remaining(DcmParseState *state)
 }
 
 
+/* False (with an error set) if the source can report how many bytes are
+ * left and that is fewer than length.
+ *
+ * Call this before allocating for a length read from the file, so a tiny
+ * file that declares a huge element fails cleanly instead of making us
+ * allocate gigabytes before the read fails.
+ */
+static bool dcm_is_available(DcmParseState *state, uint32_t length)
+{
+    int64_t remaining = dcm_remaining(state);
+    if (remaining >= 0 && (int64_t) length > remaining) {
+        dcm_error_set(state->error, DCM_ERROR_CODE_PARSE,
+                      "reading failed",
+                      "%u bytes declared, but only %lld remain",
+                      length, (long long) remaining);
+        return false;
+    }
+
+    return true;
+}
+
+
 static bool dcm_is_eof(DcmParseState *state)
 {
     bool eof = true;
@@ -471,18 +493,9 @@ static bool parse_pixeldata_item(DcmParseState *state,
 
     // read to our stack buffer, if possible
     if (item_length > INPUT_BUFFER_SIZE) {
-        /* As in parse_element_body(): don't allocate for an item length
-         * the source cannot supply.
-         */
-        int64_t remaining = dcm_remaining(state);
-        if (remaining >= 0 && (int64_t) item_length > remaining) {
-            dcm_error_set(state->error, DCM_ERROR_CODE_PARSE,
-                          "reading of PixelData item failed",
-                          "item declares %u bytes, but only %zd remain",
-                          item_length, remaining);
+        if (!dcm_is_available(state, item_length)) {
             return false;
         }
-
         value = value_free = DCM_MALLOC(state->error, item_length);
         if (value_free == NULL) {
             return false;
@@ -641,20 +654,9 @@ static bool parse_element_body(DcmParseState *state,
 
             // read to a static char buffer, if possible
             if ((int64_t) length + 1 >= INPUT_BUFFER_SIZE) {
-                /* Don't allocate for a length the source cannot supply: a
-                 * ~180 byte file declaring a 4GB element would otherwise
-                 * make us try to allocate 4GB before the read fails.
-                 */
-                int64_t remaining = dcm_remaining(state);
-                if (remaining >= 0 && (int64_t) length > remaining) {
-                    dcm_error_set(state->error, DCM_ERROR_CODE_PARSE,
-                                  "reading of data element failed",
-                                  "tag '%08x' declares %u bytes, "
-                                  "but only %zd remain",
-                                  tag, length, remaining);
+                if (!dcm_is_available(state, length)) {
                     return false;
                 }
-
                 value = value_free = DCM_MALLOC(state->error,
                                                 (size_t) length + 1);
                 if (value == NULL) {
@@ -1094,13 +1096,7 @@ char *dcm_parse_frame(DcmError **error,
         return NULL;
     }
 
-    /* And don't allocate for more than the source can supply. */
-    int64_t frame_remaining = dcm_remaining(&state);
-    if (frame_remaining >= 0 && (int64_t) frame_length > frame_remaining) {
-        dcm_error_set(error, DCM_ERROR_CODE_PARSE,
-                      "reading frame failed",
-                      "frame needs %llu bytes, but only %zd remain",
-                      (unsigned long long) frame_length, frame_remaining);
+    if (!dcm_is_available(&state, (uint32_t) frame_length)) {
         return NULL;
     }
 
@@ -1168,16 +1164,7 @@ char *dcm_parse_encapsulated_frame(DcmError **error,
             return NULL;
         }
 
-        /* Don't grow the buffer past what the source can actually supply:
-         * a few hundred bytes declaring a fragment of nearly 4GB would
-         * otherwise reallocate 4GB before the read fails.
-         */
-        int64_t frame_remaining = dcm_remaining(&state);
-        if (frame_remaining >= 0 && (int64_t) fragment_length > frame_remaining) {
-            dcm_error_set(error, DCM_ERROR_CODE_PARSE,
-                          "reading frame item failed",
-                          "fragment declares %u bytes, but only %zd remain",
-                          fragment_length, frame_remaining);
+        if (!dcm_is_available(&state, fragment_length)) {
             free(value);
             return NULL;
         }
