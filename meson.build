@@ -78,7 +78,12 @@ found_uthash = cc.check_header(
   required : false,
 )
 if found_uthash
-  uthash = declare_dependency()
+  uthash_inc = []
+  uthash_sysroot = meson.is_cross_build() ? meson.get_external_property('sys_root', '') : ''
+  if uthash_sysroot != ''
+    uthash_inc = [include_directories(uthash_sysroot / 'usr/include')]
+  endif
+  uthash = declare_dependency(include_directories : uthash_inc)
 else
   # fall back to dependency() rather than subproject() so
   # --wrap-mode=nofallback works
