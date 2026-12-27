@@ -271,7 +271,7 @@ static bool parse_element_header(DcmParseState *state,
         if (*vr_tag == DCM_VR_ERROR) {
             dcm_error_set(state->error, DCM_ERROR_CODE_PARSE,
                           "reading of data element header failed",
-                          "tag %08x not allowed in implicit mode", *vr_tag);
+                          "tag %08x not allowed in implicit mode", *tag);
             return false;
         }
 
@@ -320,7 +320,7 @@ static bool parse_element_header(DcmParseState *state,
                               "reading of data element header failed",
                               "unexpected value for reserved bytes "
                               "of data element %08x with VR '%s'",
-                              tag, vr_str);
+                              *tag, vr_str);
                 return false;
             }
         }
@@ -336,7 +336,7 @@ static bool parse_element_header(DcmParseState *state,
 
 static bool parse_element_sequence(DcmParseState *state,
                                    uint32_t seq_tag,
-                                   DcmVR seq_vr,
+                                   DcmVRTag seq_vr,
                                    uint32_t seq_length,
                                    int64_t *position)
 {

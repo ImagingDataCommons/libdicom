@@ -1,5 +1,6 @@
 ## master
 
+* fix various small errors and leaks
 * improve handling of unknown and private tags [jcupitt]
 
 ## 1.3.0, 06/06/2026
