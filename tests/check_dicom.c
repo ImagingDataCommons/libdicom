@@ -5,8 +5,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <check.h>
 
 #include <dicom/dicom.h>
@@ -767,6 +769,173 @@ START_TEST(test_file_sm_image_file_meta_memory)
 }
 END_TEST
 
+// sm_image.dcm with another value for NumberOfFrames
+static DcmFilehandle *sm_image_with_num_frames(const char *value, char **memory)
+{
+    // "25" in the file
+    const int64_t value_offset = 1502;
+
+    int64_t length;
+    char *original = load_file_to_memory("data/test_files/sm_image.dcm",
+                                         &length);
+    ck_assert_ptr_nonnull(original);
+    ck_assert_mem_eq(original + value_offset - 8, "\x28\0\x08\0IS\2\0" "25", 10);
+
+    size_t value_length = strlen(value);
+    ck_assert_uint_eq(value_length % 2, 0);
+    *memory = malloc(length - 2 + value_length);
+    ck_assert_ptr_nonnull(*memory);
+    memcpy(*memory, original, value_offset);
+    (*memory)[value_offset - 2] = (char) value_length;
+    memcpy(*memory + value_offset, value, value_length);
+    memcpy(*memory + value_offset + value_length,
+           original + value_offset + 2,
+           length - value_offset - 2);
+    free(original);
+
+    return dcm_filehandle_create_from_memory(NULL,
+                                             *memory,
+                                             length - 2 + value_length);
+}
+
+
+START_TEST(test_num_frames)
+{
+    const struct {
+        const char *value;
+        bool valid;
+    } cases[] = {
+        { "25", true },
+        { "25  ", true },
+        { "+25 ", true },
+        { "0 ", false },
+        { "-1", false },
+        { "2x", false },
+        { "2147483648", false },
+        { "4294967321", false }, // 2^32 + 25
+        { "99999999999999999999", false },
+    };
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        char *memory;
+        DcmFilehandle *filehandle =
+            sm_image_with_num_frames(cases[i].value, &memory);
+        ck_assert_ptr_nonnull(filehandle);
+
+        DcmError *error = NULL;
+        bool valid = dcm_filehandle_prepare_read_frame(&error, filehandle);
+        ck_assert_msg(valid == cases[i].valid,
+                      "NumberOfFrames \"%s\"", cases[i].value);
+        dcm_error_clear(&error);
+
+        dcm_filehandle_destroy(filehandle);
+        free(memory);
+    }
+}
+END_TEST
+
+
+// a file with zeros from the end of the memory up to frame_start, and then ones
+typedef struct {
+    const DcmIOMethods *methods;
+    const char *memory;
+    int64_t memory_length;
+    int64_t frame_start;
+    int64_t position;
+} LargeFile;
+
+
+static DcmIO *large_file_open(DcmError **error, void *client)
+{
+    (void) error;
+
+    return (DcmIO *) client;
+}
+
+
+static void large_file_close(DcmIO *io)
+{
+    (void) io;
+}
+
+
+static int64_t large_file_read(DcmError **error,
+                               DcmIO *io,
+                               char *buffer,
+                               int64_t length)
+{
+    (void) error;
+
+    LargeFile *file = (LargeFile *) io;
+    for (int64_t i = 0; i < length; i++, file->position++) {
+        buffer[i] = file->position < file->memory_length ?
+                    file->memory[file->position] :
+                    file->position >= file->frame_start;
+    }
+
+    return length;
+}
+
+
+static int64_t large_file_seek(DcmError **error,
+                               DcmIO *io,
+                               int64_t offset,
+                               int whence)
+{
+    (void) error;
+
+    LargeFile *file = (LargeFile *) io;
+    ck_assert_int_ne(whence, SEEK_END);
+    file->position = whence == SEEK_SET ? offset : file->position + offset;
+
+    return file->position;
+}
+
+
+START_TEST(test_frame_beyond_4gb)
+{
+    const DcmIOMethods methods = {
+        large_file_open,
+        large_file_close,
+        large_file_read,
+        large_file_seek,
+    };
+    const int64_t pixel_data_offset = 9434;
+    const uint32_t frame_length = 4000 * 4000 * 3;
+    const uint32_t frame_number = 99;
+
+    int64_t length;
+    char *memory = load_file_to_memory("data/test_files/sm_image.dcm", &length);
+    ck_assert_ptr_nonnull(memory);
+    memcpy(memory + 1502, "99", 2);       // NumberOfFrames
+    memcpy(memory + 1512, "\xa0\x0f", 2); // Rows, 4000 in little endian
+    memcpy(memory + 1522, "\xa0\x0f", 2); // Columns
+
+    LargeFile file = {
+        .memory = memory,
+        .memory_length = pixel_data_offset,
+        .frame_start = pixel_data_offset +
+                       (int64_t) (frame_number - 1) * frame_length,
+    };
+    ck_assert_int_gt(file.frame_start, UINT32_MAX);
+
+    DcmIO *io = dcm_io_create(NULL, &methods, &file);
+    ck_assert_ptr_nonnull(io);
+    DcmFilehandle *filehandle = dcm_filehandle_create(NULL, io);
+    ck_assert_ptr_nonnull(filehandle);
+
+    DcmFrame *frame = dcm_filehandle_read_frame(NULL, filehandle, frame_number);
+    ck_assert_ptr_nonnull(frame);
+    ck_assert_uint_eq(dcm_frame_get_length(frame), frame_length);
+    ck_assert_int_eq(dcm_frame_get_value(frame)[0], 1);
+
+    dcm_frame_destroy(frame);
+    dcm_filehandle_destroy(filehandle);
+    free(memory);
+}
+END_TEST
+
+
 START_TEST(test_file_ct_brain_single)
 {
     const uint32_t frame_number = 1;
@@ -991,6 +1160,8 @@ static Suite *create_file_suite(void)
 
     TCase *frame_case = tcase_create("frame");
     tcase_add_test(frame_case, test_file_sm_image_frame);
+    tcase_add_test(frame_case, test_num_frames);
+    tcase_add_test(frame_case, test_frame_beyond_4gb);
     suite_add_tcase(suite, frame_case);
 
     TCase *memory_case = tcase_create("memory");

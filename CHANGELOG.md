@@ -1,6 +1,8 @@
 ## master
 
 * fix various small errors and leaks
+* reject NumberOfFrames values that are not a positive IS
+* fix reading of native frames that start beyond 4 GiB
 
 ## 1.3.0, 06/06/2026
 
