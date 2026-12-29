@@ -1,6 +1,7 @@
 ## master
 
 * fix various small errors and leaks
+* fix offset of native frames in implicit VR files [vinayakgarg20]
 
 ## 1.3.0, 06/06/2026
 

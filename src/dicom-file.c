@@ -1318,7 +1318,8 @@ bool dcm_filehandle_prepare_read_frame(DcmError **error,
                                                   filehandle->desc.samples_per_pixel;
                 }
 
-                filehandle->first_frame_offset = 12;
+                // the size of the pixeldata header, implicit VR has no VR field
+                filehandle->first_frame_offset = filehandle->implicit ? 8 : 12;
             }
         }
     } else {
