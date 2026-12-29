@@ -808,6 +808,36 @@ START_TEST(test_file_ct_brain_single)
 END_TEST
 
 
+START_TEST(test_file_implicit_native)
+{
+    char *file_path = fixture_path("data/test_files/generated_implicit_native.dcm");
+    DcmFilehandle *filehandle =
+        dcm_filehandle_create_from_file(NULL, file_path);
+    free(file_path);
+    ck_assert_ptr_nonnull(filehandle);
+
+    // two frames of 2 x 4 pixels, with values 0 to 15
+    for (uint32_t frame_number = 1; frame_number <= 2; frame_number++) {
+        DcmFrame *frame = dcm_filehandle_read_frame(NULL,
+                                                    filehandle,
+                                                    frame_number);
+        ck_assert_ptr_nonnull(frame);
+        ck_assert_str_eq(dcm_frame_get_transfer_syntax_uid(frame),
+                         "1.2.840.10008.1.2");
+        ck_assert_uint_eq(dcm_frame_get_length(frame), 8);
+        const char *data = dcm_frame_get_value(frame);
+        for (uint32_t i = 0; i < 8; i++) {
+            ck_assert_int_eq(data[i], (frame_number - 1) * 8 + i);
+        }
+
+        dcm_frame_destroy(frame);
+    }
+
+    dcm_filehandle_destroy(filehandle);
+}
+END_TEST
+
+
 START_TEST(test_encapsulated_empty_BOT_1_to_1)
 {
     char *file_path = fixture_path("data/test_files/generated_encapsulated_empty_bot_1_to_1.dcm");
@@ -991,6 +1021,7 @@ static Suite *create_file_suite(void)
 
     TCase *frame_case = tcase_create("frame");
     tcase_add_test(frame_case, test_file_sm_image_frame);
+    tcase_add_test(frame_case, test_file_implicit_native);
     suite_add_tcase(suite, frame_case);
 
     TCase *memory_case = tcase_create("memory");
