@@ -301,15 +301,24 @@ static bool get_num_frames(DcmError **error,
         return true;
     }
 
-    uint32_t num_frames = strtol(value, NULL, 10);
-    if (num_frames == 0) {
+    // the largest value an IS can hold is 2^31 - 1, and strtoll() saturates
+    char *end;
+    long long num_frames = strtoll(value, &end, 10);
+    // the value can be padded with spaces
+    while (isspace((unsigned char) *end)) {
+        end++;
+    }
+    if (end == value ||
+        *end != '\0' ||
+        num_frames < 1 ||
+        num_frames > INT32_MAX) {
         dcm_error_set(error, DCM_ERROR_CODE_PARSE,
                       "BasicOffsetTable read failed",
                       "value of NumberOfFrames is malformed");
         return false;
     }
 
-    *number_of_frames = num_frames;
+    *number_of_frames = (uint32_t) num_frames;
 
     return true;
 }
@@ -1311,7 +1320,7 @@ bool dcm_filehandle_prepare_read_frame(DcmError **error,
                 }
             } else {
                 for (uint32_t i = 0; i < filehandle->num_frames; i++) {
-                    filehandle->offset_table[i] = i *
+                    filehandle->offset_table[i] = (uint64_t) i *
                                                   filehandle->desc.rows *
                                                   filehandle->desc.columns *
                                                   (filehandle->desc.bits_allocated / 8) *
